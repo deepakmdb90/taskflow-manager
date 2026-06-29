@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% block title %}Edit Task{% endblock %}
+
+{% block content %}
+<div class="edit-wrapper">
+  <div class="edit-card glass-card">
+
+    <!-- ── Header ──────────────────────────────── -->
+    <div class="edit-header">
+      <a href="{{ url_for('tasks.dashboard') }}" class="back-link" id="btn-back">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+        Back to Dashboard
+      </a>
+      <div class="edit-title-row">
+        <h1 class="page-title">Edit Task</h1>
+        <div class="edit-badges">
+          <span class="badge badge--priority badge--{{ task.priority | lower }}">
+            {{ task.priority }} Priority
+          </span>
+          <span class="badge badge--status badge--{{ task.status | lower | replace(' ', '-') }}">
+            {{ task.status }}
+          </span>
+        </div>
+      </div>
+      <p class="page-subtitle">
+        Created {{ task.created_at.strftime('%B %d, %Y at %I:%M %p') }} ·
+        Last updated {{ task.updated_at.strftime('%B %d, %Y at %I:%M %p') }}
+      </p>
+    </div>
+
+    <!-- ── Edit Form ───────────────────────────── -->
+    <form
+      method="POST"
+      action="{{ url_for('tasks.edit_task', task_id=task.id) }}"
+      class="edit-form"
+      id="edit-task-form"
+    >
+      <input type="hidden" name="_method" value="POST" />
+
+      <!-- Title -->
+      <div class="form-group">
+        <label for="title" class="form-label">Title <span class="required">*</span></label>
+        <input
+          type="text"
+          id="title"
+          name="title"
+          class="form-input"
+          value="{{ task.title }}"
+          required
+          maxlength="100"
+          autocomplete="off"
+        />
+        <span class="char-counter" id="title-counter">{{ task.title | length }} / 100</span>
+      </div>
+
+      <!-- Description -->
+      <div class="form-group">
+        <label for="description" class="form-label">Description</label>
+        <textarea
+          id="description"
+          name="description"
+          class="form-input form-textarea form-textarea--lg"
+          placeholder="Add more details about this task…"
+          rows="5"
+        >{{ task.description or '' }}</textarea>
+      </div>
+
+      <!-- Priority + Status -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="priority" class="form-label">Priority</label>
+          <select id="priority" name="priority" class="form-input form-select">
+            {% for p in priority_choices %}
+            <option value="{{ p }}" {% if task.priority == p %}selected{% endif %}>
+              {% if p == 'High' %}🔴{% elif p == 'Medium' %}🟡{% else %}🟢{% endif %}
+              {{ p }}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="status" class="form-label">Status</label>
+          <select id="status" name="status" class="form-input form-select">
+            {% for s in status_choices %}
+            <option value="{{ s }}" {% if task.status == s %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <!-- Due Date -->
+      <div class="form-group">
+        <label for="due_date" class="form-label">Due Date</label>
+        <input
+          type="date"
+          id="due_date"
+          name="due_date"
+          class="form-input"
+          value="{{ task.due_date.isoformat() if task.due_date else '' }}"
+        />
+        {% if task.is_overdue() %}
+        <span class="overdue-warning">⚠️ This task is overdue!</span>
+        {% endif %}
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="edit-actions">
+        <a
+          href="{{ url_for('tasks.dashboard') }}"
+          class="btn btn-ghost"
+          id="btn-cancel-edit"
+        >
+          Cancel
+        </a>
+
+        <div class="edit-actions-right">
+          <!-- Quick Delete from Edit Page -->
+          <form
+            method="POST"
+            action="{{ url_for('tasks.delete_task', task_id=task.id) }}"
+            class="inline-form"
+            id="delete-from-edit-form"
+            onsubmit="return confirmDelete('{{ task.title }}')"
+          >
+            <button type="submit" class="btn btn-delete" id="btn-delete-edit">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+              Delete Task
+            </button>
+          </form>
+
+          <button type="submit" class="btn btn-primary" id="btn-save-task">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            Save Changes
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- ── Preview Card (updates live) ─────────────── -->
+  <div class="preview-panel">
+    <h2 class="preview-title">Live Preview</h2>
+    <div class="task-card glass-card preview-card" id="preview-card">
+      <div class="card-badges">
+        <span class="badge badge--priority" id="preview-priority-badge">
+          🟡 Medium
+        </span>
+        <span class="badge badge--status" id="preview-status-badge">
+          {{ task.status }}
+        </span>
+      </div>
+      <h3 class="card-title" id="preview-title">{{ task.title }}</h3>
+      <p class="card-desc" id="preview-desc">{{ task.description or 'No description.' }}</p>
+      <div class="card-meta">
+        <div class="meta-item" id="preview-due">
+          {% if task.due_date %}
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span>Due: {{ task.due_date.strftime('%b %d, %Y') }}</span>
+          {% else %}
+          <span>No due date</span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

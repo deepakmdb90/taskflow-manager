@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+  <div class="auth-card glass-card">
+
+    <!-- ── Branding ─────────────────────────── -->
+    <div class="auth-header">
+      <div class="auth-logo">⚡</div>
+      <h1 class="auth-title">Create Account</h1>
+      <p class="auth-subtitle">Join TaskFlow and boost your productivity</p>
+    </div>
+
+    <!-- ── Registration Form ─────────────────── -->
+    <form
+      method="POST"
+      action="{{ url_for('auth.register') }}"
+      class="auth-form"
+      id="register-form"
+      novalidate
+    >
+      <input type="hidden" name="_method" value="POST" />
+
+      <div class="form-group">
+        <label for="username" class="form-label">Username</label>
+        <div class="input-wrapper">
+          <span class="input-icon" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </span>
+          <input
+            type="text"
+            id="username"
+            name="username"
+            class="form-input"
+            placeholder="Choose a username (min 3 chars)"
+            value="{{ username }}"
+            required
+            minlength="3"
+            maxlength="80"
+            autocomplete="username"
+            autofocus
+          />
+        </div>
+        <span class="form-hint">3–80 characters, letters and numbers</span>
+      </div>
+
+      <div class="form-group">
+        <label for="email" class="form-label">Email Address</label>
+        <div class="input-wrapper">
+          <span class="input-icon" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          </span>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            class="form-input"
+            placeholder="you@example.com"
+            value="{{ email }}"
+            required
+            autocomplete="email"
+          />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="password" class="form-label">Password</label>
+        <div class="input-wrapper">
+          <span class="input-icon" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </span>
+          <input
+            type="password"
+            id="password"
+            name="password"
+            class="form-input"
+            placeholder="At least 6 characters"
+            required
+            minlength="6"
+            autocomplete="new-password"
+          />
+          <button
+            type="button"
+            class="toggle-password"
+            id="toggle-password-btn"
+            aria-label="Toggle password visibility"
+            data-target="password"
+          >
+            <svg class="eye-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+        <!-- Password strength indicator -->
+        <div class="password-strength" id="password-strength" aria-live="polite">
+          <div class="strength-bar">
+            <div class="strength-fill" id="strength-fill"></div>
+          </div>
+          <span class="strength-label" id="strength-label"></span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="confirm_password" class="form-label">Confirm Password</label>
+        <div class="input-wrapper">
+          <span class="input-icon" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </span>
+          <input
+            type="password"
+            id="confirm_password"
+            name="confirm_password"
+            class="form-input"
+            placeholder="Repeat your password"
+            required
+            minlength="6"
+            autocomplete="new-password"
+          />
+          <button
+            type="button"
+            class="toggle-password"
+            id="toggle-confirm-btn"
+            aria-label="Toggle confirm password visibility"
+            data-target="confirm_password"
+          >
+            <svg class="eye-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+        <span class="match-status" id="match-status" aria-live="polite"></span>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-full" id="btn-register">
+        <span>Create Account</span>
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+      </button>
+    </form>
+
+    <!-- ── Login Link ─────────────────────────── -->
+    <div class="auth-footer">
+      <p>Already have an account?
+        <a href="{{ url_for('auth.login') }}" class="auth-link" id="link-login">
+          Sign in →
+        </a>
+      </p>
+    </div>
+  </div>
+
+  <div class="auth-bg-glow auth-bg-glow--1" aria-hidden="true"></div>
+  <div class="auth-bg-glow auth-bg-glow--2" aria-hidden="true"></div>
+</div>
+{% endblock %}
