@@ -3,24 +3,28 @@ Task Manager - Flask Application Entry Point
 =============================================
 
 Local Development:
-    export FLASK_APP=app.py
-    export FLASK_ENV=development
-    flask run
-    -- OR --
-    python app.py
+    python app.py  (uses SQLite automatically)
 
-Render (Free Tier) Deployment:
-    1. Push code to GitHub repository
+Vercel Deployment:
+    1. Push code to GitHub
+    2. Import repo at vercel.com/new
+    3. Set Environment Variables:
+       SECRET_KEY   = <random string>
+       DATABASE_URL = <Neon/Supabase PostgreSQL connection string>
+    4. Deploy — vercel.json handles routing automatically
+    Note: vercel.json already included in project root.
+
+Render Deployment:
+    1. Push code to GitHub
     2. Create new Web Service on render.com
     3. Build Command:  pip install -r requirements.txt
     4. Start Command:  gunicorn app:app
-    5. Add to requirements.txt: gunicorn==21.2.0
 
 Required Environment Variables:
-    SECRET_KEY   - A long random string for session security
-                   (Generate with: python -c "import secrets; print(secrets.token_hex(32))")
-    DATABASE_URL - (Optional) For PostgreSQL on production
-                   Leave unset to use default SQLite
+    SECRET_KEY   - Long random string for session security
+                   Generate: python -c "import secrets; print(secrets.token_hex(32))"
+    DATABASE_URL - PostgreSQL connection string (production)
+                   Leave unset locally to use SQLite
 """
 
 import os
@@ -40,9 +44,11 @@ def create_app():
     app.config["SECRET_KEY"] = os.environ.get(
         "SECRET_KEY", "dev-secret-key-change-in-production-xyz789"
     )
-    app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get(
-        "DATABASE_URL", "sqlite:///taskmanager.db"
-    )
+    # Fix for Vercel/Neon/Heroku: SQLAlchemy 2.x requires "postgresql://" not "postgres://"
+    database_url = os.environ.get("DATABASE_URL", "sqlite:///taskmanager.db")
+    if database_url.startswith("postgres://"):
+        database_url = database_url.replace("postgres://", "postgresql://", 1)
+    app.config["SQLALCHEMY_DATABASE_URI"] = database_url
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
     # ── Initialize Extensions ──────────────────
